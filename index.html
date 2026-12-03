@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ことばであそぼう（試作）</title>
+<style>
+:root{--bg:#f7f5ef;--ink:#333;--card:#fff;--accent:#5b8def;--accent-dark:#3f6fc4;--ok:#6cbf84;--hint:#ffd66b;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+h1{font-size:18px;margin:0;font-weight:600}
+h2{font-size:17px;margin:0 0 8px}
+button{font:inherit;border:none;cursor:pointer}
+select{font:inherit;padding:4px 8px}
+.btn-ghost{background:transparent;color:#777;font-size:14px;padding:8px}
+.big{width:120px;height:120px;border-radius:50%;background:var(--accent);color:#fff;font-size:44px;box-shadow:0 6px 0 var(--accent-dark)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accent-dark)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:720px;margin:0 auto;padding:16px;gap:24px}
+.msg{font-size:18px;color:#555;text-align:center;margin:0}
+#choices{display:grid;gap:20px;width:100%}
+#choices.n2{grid-template-columns:1fr 1fr}
+#choices.n3{grid-template-columns:repeat(3,1fr)}
+.choice{background:var(--card);border-radius:24px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:min(18vw,110px);box-shadow:0 4px 12px rgba(0,0,0,.08);border:6px solid transparent;transition:transform .15s,opacity .3s;padding:0}
+.choice:active{transform:scale(.96)}
+.choice:disabled{cursor:default}
+.choice.hint{border-color:var(--hint);animation:pulse 1s ease-in-out infinite}
+.choice.right{border-color:var(--ok)}
+.choice.wrong{opacity:.35}
+@keyframes pulse{50%{transform:scale(1.05)}}
+#status{font-size:17px;color:#666;min-height:26px;text-align:center}
+#progress{font-size:14px;color:#888}
+.stars{font-size:40px;letter-spacing:6px;min-height:50px}
+.panel{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:560px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+label{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:15px}
+.row{display:flex;gap:8px;justify-content:center}
+.hidden{display:none!important}
+.lang-btn{background:var(--accent);color:#fff;font-size:26px;padding:22px 30px;width:min(80vw,360px);border-radius:24px;box-shadow:0 6px 0 var(--accent-dark)}
+.lang-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accent-dark)}
+.fx{position:fixed;pointer-events:none;font-size:30px;z-index:20;animation:fxFly .9s ease-out forwards}
+@keyframes fxFly{to{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
+.fwcv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+.pick{background:#fff;border-radius:24px;width:110px;height:110px;font-size:56px;box-shadow:0 4px 12px rgba(0,0,0,.08);margin:0 6px}
+#scene{position:fixed;inset:0;background:#fffbe9;z-index:30;overflow:hidden}
+#sceneBox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bub{position:absolute;bottom:-70px;font-size:48px;animation:bubUp 4s linear forwards}
+@keyframes bubUp{to{transform:translate(20px,-110vh)}}
+.train{position:absolute;top:40%;left:-70%;font-size:64px;white-space:nowrap;animation:trainGo 4s linear forwards}
+@keyframes trainGo{to{transform:translateX(200vw)}}
+.dance{font-size:90px;margin:0 6px;animation:bounce .6s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-40px)}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hTitle">ことばであそぼう</h1>
+  <button class="btn-ghost" id="btnParent">保護者用</button>
+</header>
+
+<main>
+  <section id="start" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:20px">
+    <!-- 各ボタンは、その言語で書かれている（どちらの言語の人も読める） -->
+    <button class="lang-btn" id="pickJa">日本語</button>
+    <button class="lang-btn" id="pickEn">English</button>
+  </section>
+
+  <section id="play" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:24px">
+    <div id="progress"></div>
+    <button id="listen" class="big" style="width:90px;height:90px;font-size:36px" aria-label="もういちどきく">🔊</button>
+    <div id="choices"></div>
+    <div id="status"></div>
+  </section>
+
+  <section id="finish" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:20px">
+    <div class="stars" id="finStars"></div>
+    <p class="msg" id="finMsg"></p>
+    <div id="rewardPick" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+      <p class="msg" id="pickMsg"></p>
+      <div class="row">
+        <button class="pick" data-r="bubble" aria-label="しゃぼん玉">🫧</button>
+        <button class="pick" data-r="train" aria-label="でんしゃ">🚃</button>
+        <button class="pick" data-r="dance" aria-label="おどる">🐰</button>
+      </div>
+    </div>
+    <button id="btnAgain" class="big hidden" aria-label="もういちど">▶</button>
+  </section>
+
+  <section id="parent" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px">
+    <div class="panel">
+      <h2 id="hSettings">設定</h2>
+      <label><span id="lblLang">ことばの言語</span>
+        <select id="setLang">
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label><span id="lblCategory">カテゴリー</span>
+        <select id="setCategory">
+          <option value="animals" id="optCatAnimals">どうぶつ</option>
+          <option value="food" id="optCatFood">たべもの</option>
+          <option value="vehicles" id="optCatVehicles">のりもの</option>
+          <option value="people" id="optCatPeople">ひと</option>
+        </select>
+      </label>
+      <label><span id="lblVoice">ことばを読み上げる</span> <input type="checkbox" id="setVoice"></label>
+      <label><span id="lblSound">効果音</span> <input type="checkbox" id="setSound"></label>
+      <label><span id="lblChoices">えらぶ数</span>
+        <select id="setChoices">
+          <option value="2" id="optC2">2つ</option>
+          <option value="3" id="optC3">3つ</option>
+        </select>
+      </label>
+      <label><span id="lblFx">お祝いの演出</span>
+        <select id="setFx">
+          <option value="off" id="optFxOff">なし</option>
+          <option value="small" id="optFxSmall">ふつう</option>
+          <option value="big" id="optFxBig">にぎやか</option>
+        </select>
+      </label>
+    </div>
+    <div class="panel">
+      <h2 id="hRecords">きろく</h2>
+      <table id="tbl"></table>
+    </div>
+    <div class="row">
+      <button class="btn-ghost" id="btnReset">きろくをリセット</button>
+      <button class="btn-ghost" id="btnBack">もどる</button>
+    </div>
+  </section>
+</main>
+
+<div id="scene" class="hidden">
+  <div id="sceneBox"></div>
+  <button id="sceneEnd" class="lang-btn" style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:auto;padding:14px 28px;font-size:20px"></button>
+</div>
+
+<script>
+// ことばのカテゴリー（言語ごと）。保護者用ページで選ぶ。人の絵は、人の姿の絵文字を使う
+const CATEGORIES = {
+  animals: {
+    ja: [
+      {w:"いぬ", e:"🐶"}, {w:"ねこ", e:"🐱"}, {w:"さかな", e:"🐟"},
+      {w:"うさぎ", e:"🐰"}, {w:"ぞう", e:"🐘"}, {w:"かえる", e:"🐸"}
+    ],
+    en: [
+      {w:"dog", e:"🐶"}, {w:"cat", e:"🐱"}, {w:"fish", e:"🐟"},
+      {w:"rabbit", e:"🐰"}, {w:"elephant", e:"🐘"}, {w:"frog", e:"🐸"}
+    ]
+  },
+  food: {
+    ja: [
+      {w:"りんご", e:"🍎"}, {w:"バナナ", e:"🍌"}, {w:"ぶどう", e:"🍇"},
+      {w:"おにぎり", e:"🍙"}, {w:"ぱん", e:"🍞"}, {w:"すいか", e:"🍉"}
+    ],
+    en: [
+      {w:"apple", e:"🍎"}, {w:"banana", e:"🍌"}, {w:"grapes", e:"🍇"},
+      {w:"rice ball", e:"🍙"}, {w:"bread", e:"🍞"}, {w:"watermelon", e:"🍉"}
+    ]
+  },
+  vehicles: {
+    ja: [
+      {w:"くるま", e:"🚗"}, {w:"しょうぼうしゃ", e:"🚒"}, {w:"パトカー", e:"🚓"},
+      {w:"バス", e:"🚌"}, {w:"でんしゃ", e:"🚃"}, {w:"ひこうき", e:"✈️"}
+    ],
+    en: [
+      {w:"car", e:"🚗"}, {w:"fire truck", e:"🚒"}, {w:"police car", e:"🚓"},
+      {w:"bus", e:"🚌"}, {w:"train", e:"🚃"}, {w:"airplane", e:"✈️"}
+    ]
+  },
+  people: {
+    ja: [
+      {w:"しょうぼうし", e:"🧑‍🚒"}, {w:"けいさつ", e:"👮"}, {w:"おいしゃさん", e:"🧑‍⚕️"},
+      {w:"せんせい", e:"🧑‍🏫"}, {w:"パンやさん", e:"🧑‍🍳"}, {w:"こうじ", e:"👷"}
+    ],
+    en: [
+      {w:"firefighter", e:"🧑‍🚒"}, {w:"police", e:"👮"}, {w:"doctor", e:"🧑‍⚕️"},
+      {w:"teacher", e:"🧑‍🏫"}, {w:"baker", e:"🧑‍🍳"}, {w:"builder", e:"👷"}
+    ]
+  }
+};
+const T = {
+  ja: {
+    title:"ことばであそぼう", parent:"保護者用", holdMsg:"3びょう　おさえて",
+    listenAria:"もういちどきく", again:"もういちど", correct:"せいかい！", wrongHint:"ちがうよ。こっちだよ",
+    speakCorrect:"せいかい", done:"おつかれさま", pickMsg:"ごほうび、えらんでね", next:"つぎへ", finished:(c,n)=>`${c} / ${n} こ できたね！`,
+    settings:"設定", lang:"ことばの言語", category:"カテゴリー", categoryOpt:{animals:"どうぶつ", food:"たべもの", vehicles:"のりもの", people:"ひと"}, voice:"ことばを読み上げる", sound:"効果音",
+    choices:"えらぶ数", choicesOpt:n=>`${n}つ`, records:"きろく",
+    fx:"お祝いの演出", fxOpt:{off:"なし", small:"ふつう", big:"にぎやか"},
+    reset:"きろくをリセット", resetArmed:"もういちど押すと消えます", back:"もどる",
+    th:["ことば","いまの段階","回数","いちどめ正解"],
+    stage:{2:"絵のヒントつき", 1:"ことばだけ", 0:"じぶんでえらぶ"}
+  },
+  en: {
+    title:"Let's Play with Words", parent:"Parent", holdMsg:"Hold for 3 seconds",
+    listenAria:"Listen again", again:"Play again", correct:"Correct!", wrongHint:"Not quite. Try this one.",
+    speakCorrect:"Correct", done:"Good job", pickMsg:"Pick a reward", next:"Next", finished:(c,n)=>`${c} / ${n} correct. Well done!`,
+    settings:"Settings", lang:"Word language", category:"Category", categoryOpt:{animals:"Animals", food:"Food", vehicles:"Vehicles", people:"People"}, voice:"Read words aloud", sound:"Sound effects",
+    choices:"Number of choices", choicesOpt:n=>`${n} choices`, records:"Records",
+    fx:"Celebration effects", fxOpt:{off:"None", small:"Gentle", big:"Lively"},
+    reset:"Reset records", resetArmed:"Press again to reset", back:"Back",
+    th:["Word","Current stage","Tries","First-try correct"],
+    stage:{2:"Picture hint", 1:"Sound only", 0:"Choose on my own"}
+  }
+};
+const SESSION_LEN = 12;
+const WORDS_PER_SESSION = 4;
+const KEY = "wordApp.v1";
+
+const $ = id => document.getElementById(id);
+let data = loadData();
+let session = null, cur = null;
+let screen = "start", parentReturn = "start";
+let ac = null;
+
+function lang(){ return data.settings.lang; }
+function L(){ return T[lang()]; }
+function words(){
+  return CATEGORIES[data.settings.category][lang()];
+}
+
+function loadData(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+  d = d || {};
+  d.settings = Object.assign({lang:"ja", voice:true, sound:true, choices:2, fx:"small", category:"animals"}, d.settings || {});
+  if (d.settings.lang !== "en") d.settings.lang = "ja";
+  if (!CATEGORIES[d.settings.category]) d.settings.category = "animals";
+  d.words = d.words || {};
+  // 旧バージョンのきろく（言語なし）は日本語として移す
+  Object.keys(d.words).forEach(k => {
+    if (k.indexOf(":") < 0) { d.words["ja:" + k] = d.words[k]; delete d.words[k]; }
+  });
+  return d;
+}
+function saveData(){
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {}
+}
+function getW(w){
+  const k = lang() + ":" + w;
+  if (!data.words[k]) data.words[k] = {stage:2, streak:0, tries:0, firstOk:0};
+  return data.words[k];
+}
+
+// 段階の更新: 1回目の正解が続けば1段階下げる（絵のヒントは2回連続で外れ、それ以降は3回連続）、まちがえたら最初の段階に戻す
+function recordTrial(w, firstTry){
+  const ws = getW(w);
+  ws.tries++;
+  if (firstTry) {
+    ws.firstOk++;
+    ws.streak++;
+    const need = ws.stage === 2 ? 2 : 3;
+    if (ws.streak >= need && ws.stage > 0) { ws.stage--; ws.streak = 0; }
+  } else {
+    ws.streak = 0;
+    if (ws.stage === 0) ws.stage = 1;
+  }
+  saveData();
+}
+
+function shuffle(a){
+  return a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+}
+function say(t){
+  if (!data.settings.voice || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = lang() === "en" ? "en-US" : "ja-JP";
+  u.rate = 0.8;
+  speechSynthesis.speak(u);
+}
+function chime(){
+  if (!data.settings.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 660;
+    o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.15, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.6);
+    o.start(); o.stop(ac.currentTime + 0.6);
+  } catch(e) {}
+}
+function setStatus(t){ $("status").textContent = t; }
+
+function show(id){
+  screen = id;
+  ["start","play","finish","parent"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+}
+
+// 画面の文言を現在の言語に合わせる
+function applyUI(){
+  const t = L();
+  document.documentElement.lang = lang();
+  document.title = t.title + "（試作）";
+  $("hTitle").textContent = t.title;
+  $("btnParent").textContent = t.parent;
+  $("listen").setAttribute("aria-label", t.listenAria);
+  $("btnAgain").setAttribute("aria-label", t.again);
+  $("hSettings").textContent = t.settings;
+  $("lblLang").textContent = t.lang;
+  $("lblCategory").textContent = t.category;
+  $("optCatAnimals").textContent = t.categoryOpt.animals;
+  $("optCatFood").textContent = t.categoryOpt.food;
+  $("optCatVehicles").textContent = t.categoryOpt.vehicles;
+  $("optCatPeople").textContent = t.categoryOpt.people;
+  $("lblVoice").textContent = t.voice;
+  $("lblSound").textContent = t.sound;
+  $("lblChoices").textContent = t.choices;
+  $("optC2").textContent = t.choicesOpt(2);
+  $("optC3").textContent = t.choicesOpt(3);
+  $("lblFx").textContent = t.fx;
+  $("optFxOff").textContent = t.fxOpt.off;
+  $("optFxSmall").textContent = t.fxOpt.small;
+  $("optFxBig").textContent = t.fxOpt.big;
+  $("pickMsg").textContent = t.pickMsg;
+  $("sceneEnd").textContent = t.next;
+  $("hRecords").textContent = t.records;
+  $("btnReset").textContent = t.reset;
+  $("btnBack").textContent = t.back;
+}
+
+// 1回のセッション：ことばを4つ選び、それぞれ3回ずつ（計12問）。同じ言葉が続かないように並べる
+function startSession(){
+  const picked = shuffle(words()).slice(0, WORDS_PER_SESSION);
+  const reps = Math.ceil(SESSION_LEN / WORDS_PER_SESSION);
+  let q = [];
+  for (let r = 0; r < reps; r++) q = q.concat(picked);
+  q = q.slice(0, SESSION_LEN);
+  for (let i = 0; i < 200; i++) {
+    q = shuffle(q);
+    if (q.every((x, j) => j === 0 || x !== q[j - 1])) break;
+  }
+  session = {n:0, correct:0, queue:q, words:picked, results:{}};
+  show("play");
+  nextTrial();
+}
+
+function nextTrial(){
+  if (session.n >= SESSION_LEN) return finish();
+  const t = session.queue[session.n];
+  session.n++;
+  const k = data.settings.choices;
+  const others = shuffle(session.words.filter(x => x !== t)).slice(0, k - 1);
+  const choices = shuffle([t, ...others]);
+  // 点滅のルール（同じセッション内）：
+  // 1回目は点滅。2回目は1回目が正解なら点滅なし。3回目は2回続けて正解なら点滅なし
+  const prev = session.results[t.w] || [];
+  let blink;
+  if (prev.length === 0) blink = true;
+  else if (prev.length === 1) blink = prev[0] !== true;
+  else blink = !(prev[0] === true && prev[1] === true);
+  const stageNow = blink ? 2 : 1;
+  cur = {target:t, choices, stage:stageNow, firstTry:true,
+         recorded:false, fixing:false, locked:false, btns:[]};
+  $("progress").textContent = `${session.n} / ${SESSION_LEN}`;
+  setStatus("");
+  renderTrial();
+  setTimeout(() => say(t.w), 400);
+}
+
+function renderTrial(){
+  const box = $("choices");
+  box.innerHTML = "";
+  box.className = "n" + cur.choices.length;
+  cur.btns = cur.choices.map(c => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.textContent = c.e;
+    b.setAttribute("aria-label", c.w);
+    b.onclick = () => pick(c, b);
+    box.appendChild(b);
+    return b;
+  });
+  if (cur.stage === 2) hintTarget();
+}
+
+function hintTarget(){
+  cur.btns.forEach((b, i) => {
+    if (cur.choices[i] === cur.target) b.classList.add("hint");
+  });
+}
+
+function pick(c, b){
+  if (cur.locked) return;
+  const correct = c === cur.target;
+  if (!cur.recorded) {
+    cur.recorded = true;
+    (session.results[cur.target.w] = session.results[cur.target.w] || []).push(correct);
+    recordTrial(cur.target.w, correct);
+  }
+  if (correct) {
+    if (cur.firstTry) session.correct++;
+    cur.locked = true;
+    cur.btns.forEach(x => x.classList.remove("hint"));
+    b.classList.add("right");
+    setStatus(cur.firstTry ? L().correct + " ⭐" : L().correct);
+    chime();
+    celebrate(b);
+    say(L().speakCorrect);
+    setTimeout(nextTrial, 1600);
+  } else {
+    cur.firstTry = false;
+    cur.fixing = true;
+    b.classList.add("wrong");
+    b.disabled = true;
+    setStatus(L().wrongHint);
+    hintTarget();
+    say(cur.target.w);
+  }
+}
+
+// 正解の演出：ふつう＝その場に星が飛ぶ／にぎやか＝花火（設定でなしにもできる）
+function celebrate(btn){
+  const fx = data.settings.fx;
+  if (fx === "off") return;
+  if (fx === "big") return fireworks();
+  const r = btn.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement("span");
+    s.className = "fx";
+    s.textContent = i % 2 ? "⭐" : "✨";
+    s.style.left = (cx - 15) + "px";
+    s.style.top = (cy - 15) + "px";
+    const a = (i / 8) * Math.PI * 2;
+    s.style.setProperty("--dx", Math.cos(a) * 90 + "px");
+    s.style.setProperty("--dy", Math.sin(a) * 90 + "px");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1000);
+  }
+}
+
+function fireworks(){
+  const cv = document.createElement("canvas");
+  cv.className = "fwcv";
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight;
+  document.body.appendChild(cv);
+  const g = cv.getContext("2d");
+  const colors = ["#ff4d6d", "#ffd166", "#06d6a0", "#4cc9f0", "#b388ff", "#ff9f1c", "#f15bb5", "#8ac926"];
+  let parts = [];
+  function burst(x, y){
+    for (let i = 0; i < 90; i++) {
+      const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 6;
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 80, c, r: 3 + Math.random() * 4});
+    }
+  }
+  const W = cv.width, H = cv.height;
+  burst(W * 0.25, H * 0.3);
+  setTimeout(() => burst(W * 0.75, H * 0.25), 300);
+  setTimeout(() => burst(W * 0.5, H * 0.45), 600);
+  setTimeout(() => burst(W * 0.2, H * 0.6), 900);
+  setTimeout(() => burst(W * 0.8, H * 0.55), 1200);
+  let frames = 0;
+  function step(){
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.globalCompositeOperation = "lighter";
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.vy = p.vy * 0.99 + 0.07; p.life--; });
+    parts = parts.filter(p => p.life > 0);
+    parts.forEach(p => {
+      g.globalAlpha = Math.max(p.life / 80, 0);
+      g.fillStyle = p.c;
+      g.beginPath();
+      g.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    frames++;
+    if (frames < 220) requestAnimationFrame(step); else cv.remove();
+  }
+  requestAnimationFrame(step);
+}
+
+function finish(){
+  show("finish");
+  // 12問おわったら、大きな花火（「なし」以外のとき）
+  if (data.settings.fx !== "off") fireworks();
+  $("finStars").textContent = "⭐".repeat(session.correct) || "🌱";
+  $("finMsg").textContent = L().finished(session.correct, SESSION_LEN);
+  $("rewardPick").classList.remove("hidden");
+  $("btnAgain").classList.add("hidden");
+  say(L().done);
+}
+
+function openParent(){
+  parentReturn = screen;
+  const t = L();
+  $("setLang").value = lang();
+  $("setCategory").value = data.settings.category;
+  $("setVoice").checked = data.settings.voice;
+  $("setSound").checked = data.settings.sound;
+  $("setChoices").value = String(data.settings.choices);
+  $("setFx").value = data.settings.fx;
+  const rows = words().map(x => {
+    const ws = getW(x.w);
+    const rate = ws.tries ? Math.round(ws.firstOk / ws.tries * 100) + "%" : "—";
+    return `<tr><td>${x.e} ${x.w}</td><td>${t.stage[ws.stage]}</td><td>${ws.tries}</td><td>${rate}</td></tr>`;
+  }).join("");
+  $("tbl").innerHTML = `<tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr>${rows}`;
+  show("parent");
+}
+
+// ごほうびの動画（オリジナルの短いアニメ。外部の動画は使わない）
+let sceneTimers = [];
+function playReward(kind){
+  const box = $("sceneBox");
+  box.innerHTML = "";
+  $("scene").classList.remove("hidden");
+  chime();
+  if (kind === "bubble") {
+    sceneTimers.push(setInterval(() => {
+      const s = document.createElement("span");
+      s.className = "bub";
+      s.textContent = "🫧";
+      s.style.left = (10 + Math.random() * 80) + "%";
+      box.appendChild(s);
+      setTimeout(() => s.remove(), 4000);
+    }, 250));
+  } else if (kind === "train") {
+    const go = () => {
+      const t = document.createElement("div");
+      t.className = "train";
+      t.textContent = "🚃🚃🚂";
+      box.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    };
+    go();
+    sceneTimers.push(setInterval(go, 4500));
+  } else {
+    ["🐶", "🐱", "🐰"].forEach((e, i) => {
+      const s = document.createElement("span");
+      s.className = "dance";
+      s.textContent = e;
+      s.style.animationDelay = (i * 0.2) + "s";
+      box.appendChild(s);
+    });
+  }
+}
+function endReward(){
+  sceneTimers.forEach(clearInterval);
+  sceneTimers = [];
+  $("scene").classList.add("hidden");
+  $("sceneBox").innerHTML = "";
+  $("rewardPick").classList.add("hidden");
+  $("btnAgain").classList.remove("hidden");
+}
+document.querySelectorAll(".pick").forEach(b => {
+  b.onclick = () => { $("rewardPick").classList.add("hidden"); playReward(b.dataset.r); };
+});
+$("sceneEnd").onclick = endReward;
+
+$("listen").onclick = () => { if (cur) say(cur.target.w); };
+// 最初の画面：ボタンの言語を選んで、そのまま始める
+function pickLang(code){
+  data.settings.lang = code;
+  saveData();
+  applyUI();
+  startSession();
+}
+$("pickJa").onclick = () => pickLang("ja");
+$("pickEn").onclick = () => pickLang("en");
+$("btnAgain").onclick = startSession;
+// 保護者ゲート: 3秒おさえつづけないと開かない（子どもが誤って開けないように）
+let holdTimer = null;
+const pb = $("btnParent");
+function holdStart(e){
+  e.preventDefault();
+  pb.textContent = L().holdMsg;
+  holdTimer = setTimeout(() => { holdTimer = null; openParent(); }, 3000);
+}
+function holdEnd(){
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; applyUI(); }
+}
+pb.addEventListener("pointerdown", holdStart);
+pb.addEventListener("pointerup", holdEnd);
+pb.addEventListener("pointerleave", holdEnd);
+pb.addEventListener("pointercancel", holdEnd);
+$("btnBack").onclick = () => show(parentReturn === "parent" ? "start" : parentReturn);
+$("setLang").onchange = e => {
+  data.settings.lang = e.target.value;
+  saveData();
+  session = null; cur = null;
+  applyUI();
+  openParent();
+};
+$("setCategory").onchange = e => {
+  data.settings.category = e.target.value;
+  saveData();
+  session = null; cur = null;
+  openParent();
+};
+$("setVoice").onchange = e => { data.settings.voice = e.target.checked; saveData(); };
+$("setSound").onchange = e => { data.settings.sound = e.target.checked; saveData(); };
+$("setChoices").onchange = e => { data.settings.choices = Number(e.target.value); saveData(); };
+$("setFx").onchange = e => { data.settings.fx = e.target.value; saveData(); };
+
+// confirm() は公開ページでは使えないため、2回押しで確定する
+let resetArmed = false;
+$("btnReset").onclick = () => {
+  const b = $("btnReset");
+  if (!resetArmed) {
+    resetArmed = true;
+    b.textContent = L().resetArmed;
+    setTimeout(() => { resetArmed = false; b.textContent = L().reset; }, 3000);
+    return;
+  }
+  resetArmed = false;
+  data.words = {}; saveData(); openParent();
+};
+
+applyUI();
+show("start");
+</script>
+</body>
+</html>
