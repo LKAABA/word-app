@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ことばであそぼう　つかいかた（試作）</title>
+<style>
+:root{--bg:#fff6fb;--ink:#4a3f55;--sub:#8a7f96;--card:#fff;--pink:#ff8fb1;--blue:#7fb2ff;--mint:#7fd8b5;--yellow:#ffd966;--lav:#c9b6ff;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#fff6fb 0%,#f3f8ff 100%);color:var(--ink);line-height:1.85}
+main{max-width:740px;margin:0 auto;padding:28px 18px 70px}
+.hero{text-align:center;padding:20px 0 10px}
+.hero .logo{font-size:56px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+h1{font-size:28px;margin:6px 0 2px;color:var(--ink)}
+.lead{color:var(--sub);margin:0 0 18px;font-size:15px}
+.badge{display:inline-block;background:var(--yellow);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}
+h2{font-size:20px;margin:40px 0 12px;display:flex;align-items:center;gap:10px}
+h2 .ic{width:40px;height:40px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;background:var(--pink);flex:0 0 40px;box-shadow:0 4px 0 #e26d93}
+h2:nth-of-type(2n) .ic{background:var(--blue);box-shadow:0 4px 0 #5a93e0}
+h2:nth-of-type(3n) .ic{background:var(--mint);box-shadow:0 4px 0 #52b894}
+h3{font-size:16px;margin:18px 0 6px;color:#7a5fb0}
+p{margin:8px 0}
+ul{padding-left:1.2em;margin:8px 0}
+li{margin:6px 0}
+.card{background:var(--card);border-radius:24px;padding:18px 20px;margin:14px 0;box-shadow:0 6px 18px rgba(120,100,160,.10)}
+.fig{background:var(--card);border-radius:24px;padding:18px;margin:16px 0;box-shadow:0 6px 18px rgba(120,100,160,.12);text-align:center}
+.fig svg{width:100%;max-width:560px;height:auto}
+.cap{font-size:13px;color:var(--sub);margin-top:8px}
+.step{display:flex;gap:14px;align-items:flex-start;margin:12px 0;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 4px 12px rgba(120,100,160,.08)}
+.num{flex:0 0 36px;height:36px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.note{background:#fff3c4;border-radius:20px;padding:14px 16px;margin:14px 0;font-size:15px}
+.warn{background:#ffe3ec;border-radius:20px;padding:14px 16px;margin:14px 0;font-size:15px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(120,100,160,.10)}
+td,th{padding:11px 12px;border-bottom:1px solid #f1e9f7;text-align:left;vertical-align:top}
+th{background:#f7efff;color:#7a5fb0}
+tr:last-child td{border-bottom:none}
+.bulb{display:inline-block;animation:wiggle 3s ease-in-out infinite}
+code{background:#f3eefc;border-radius:8px;padding:2px 6px;font-size:14px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.hl{animation:pop 2.4s ease-in-out infinite;display:inline-block}
+</style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <div class="logo">🧸</div>
+  <h1>ことばであそぼう</h1>
+  <p class="lead">つかいかた（保護者の方へ）</p>
+  <span class="badge">✨ 試作版 ✨</span>
+</div>
+
+<h2><span class="ic">🌈</span>このアプリについて</h2>
+<div class="card">
+  <p>絵とことばを結びつけて遊ぶアプリです。お子さんが絵を指でタッチすると、正解のときに星やお祝いが出ます 🎉</p>
+  <p>遊びは<strong>1回12問</strong>（4つのことばを、それぞれ3回ずつ）。数分で終わります。</p>
+  <p>保護者の方は、横で見守ってください。答えを教えたり、言い直させたりしなくて大丈夫です 🙆</p>
+</div>
+
+<div class="fig">
+  <svg viewBox="0 0 560 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="はじめの画面のイラスト">
+    <rect x="120" y="8" width="320" height="252" rx="34" fill="#ffe9f3" stroke="#ffb3cf" stroke-width="5"/>
+    <rect x="144" y="34" width="272" height="200" rx="18" fill="#ffffff"/>
+    <text x="280" y="66" font-size="18" fill="#8a7f96" text-anchor="middle" font-family="sans-serif">えらんでね</text>
+    <rect x="186" y="80" width="188" height="60" rx="30" fill="#7fb2ff"/>
+    <text x="280" y="118" font-size="24" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="bold">日本語</text>
+    <rect x="186" y="152" width="188" height="60" rx="30" fill="#ff8fb1"/>
+    <text x="280" y="190" font-size="24" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="bold">English</text>
+    <text x="280" y="236" font-size="30" text-anchor="middle">👆</text>
+    <text x="478" y="90" font-size="40">🐰</text>
+    <text x="60" y="180" font-size="40">🐻</text>
+    <text x="482" y="220" font-size="30">⭐</text>
+  </svg>
+  <div class="cap">① はじめの画面：「日本語」か「English」を選びます</div>
+</div>
+
+<h2><span class="ic">🚀</span>はじめかた</h2>
+<div class="step"><div class="num">1</div><div>iPadの<strong>Safari</strong>で、ページを開きます。<br>（<code>https://lkaaba.github.io/word-app/</code>）</div></div>
+<div class="step"><div class="num">2</div><div>「日本語」か「English」のどちらかを押します。すぐに遊びが始まります 🎈<br><span class="cap">言葉は、あとから保護者用ページでも変えられます。</span></div></div>
+<div class="step"><div class="num">3</div><div>途中でやめても大丈夫です。もう一度開けば、いつでも続きから遊べます。</div></div>
+
+<h2><span class="ic">🎮</span>1回の遊び（12問）</h2>
+<p>画面の上には「1 / 12」のように、今何問目かが出ます。</p>
+
+<div class="fig">
+  <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="遊びの画面のイラスト">
+    <circle cx="280" cy="48" r="34" fill="#7fb2ff"/>
+    <text x="280" y="60" font-size="34" text-anchor="middle">🔊</text>
+    <text x="280" y="110" font-size="16" fill="#8a7f96" text-anchor="middle" font-family="sans-serif">🔊 をおすと、もう一度ことばがきけるよ</text>
+    <rect x="62" y="130" width="196" height="112" rx="28" fill="#fff" stroke="#ffd966" stroke-width="9"/>
+    <text x="160" y="200" font-size="66" text-anchor="middle">🐶</text>
+    <rect x="302" y="130" width="196" height="112" rx="28" fill="#fff" stroke="#f1e9f7" stroke-width="6"/>
+    <text x="400" y="200" font-size="66" text-anchor="middle">🐱</text>
+    <text x="160" y="254" font-size="15" fill="#8a7f96" text-anchor="middle" font-family="sans-serif">黄色い枠＝「ここだよ」のヒント</text>
+  </svg>
+  <div class="cap">② 遊びの画面：絵を指でタッチすると正解です</div>
+</div>
+
+<div class="card">
+  <h3>🙈 まちがえたとき</h3>
+  <p>「ちがうよ。こっちだよ」と出て、正しい絵が黄色くひかります。その絵をタッチしてもらいます。</p>
+  <p>叱ったり、大きな音を出したりはしません 🌷</p>
+</div>
+
+<div class="card">
+  <h3>🎲 12問の中身</h3>
+  <p>毎回、12種類のことばから4つを選び、それぞれ3回ずつ出ます。同じことばが続けて出ないように並べています。</p>
+</div>
+
+<h2><span class="ic">💛</span>黄色い枠（ヒント）のルール</h2>
+<p>ヒントは、お子さんが慣れてきたら、少しずつ減るように作っています。</p>
+<table>
+  <tr><th>何回目か</th><th>黄色い枠（ヒント）</th></tr>
+  <tr><td>1回目</td><td>出る 🟡</td></tr>
+  <tr><td>2回目</td><td>1回目が正解なら出ない。まちがえていたら出る</td></tr>
+  <tr><td>3回目</td><td>1回目と2回目が、2回続けて正解なら出ない。そうでなければ出る</td></tr>
+</table>
+<p class="cap">※ このルールは、1回の遊び（12問）の中で数えます。</p>
+
+<h2><span class="ic">🎁</span>ごほうび</h2>
+<div class="card">
+  <p>12問が終わると、<strong>「ごほうび、えらんでね」</strong>と出ます。お子さんが好きなものを1つ選ぶと、かわいいアニメが流れます 🥳</p>
+</div>
+
+<div class="fig">
+  <svg viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ごほうびを選ぶ画面のイラスト">
+    <text x="280" y="36" font-size="22" fill="#4a3f55" text-anchor="middle" font-family="sans-serif" font-weight="bold">ごほうび、えらんでね</text>
+    <circle cx="130" cy="112" r="54" fill="#e6f3ff" stroke="#7fb2ff" stroke-width="5"/>
+    <text x="130" y="130" font-size="52" text-anchor="middle">🫧</text>
+    <circle cx="280" cy="112" r="54" fill="#e8fbf3" stroke="#7fd8b5" stroke-width="5"/>
+    <text x="280" y="130" font-size="52" text-anchor="middle">🚃</text>
+    <circle cx="430" cy="112" r="54" fill="#fff0f6" stroke="#ff8fb1" stroke-width="5"/>
+    <text x="430" y="130" font-size="52" text-anchor="middle">🐰</text>
+    <text x="130" y="188" font-size="16" fill="#8a7f96" text-anchor="middle" font-family="sans-serif">しゃぼん玉</text>
+    <text x="280" y="188" font-size="16" fill="#8a7f96" text-anchor="middle" font-family="sans-serif">でんしゃ</text>
+    <text x="430" y="188" font-size="16" fill="#8a7f96" text-anchor="middle" font-family="sans-serif">おどる</text>
+  </svg>
+  <div class="cap">③ ごほうびの画面：3つから、お子さんが選びます</div>
+</div>
+
+<h2><span class="ic">🔐</span>保護者用ページ</h2>
+<div class="card">
+  <p>画面の右上の<strong>「保護者用」ボタンを、3秒おさえ続けて</strong>ください。指を離すと、もとに戻ります。お子さんが、うっかり開けないようにしています。</p>
+</div>
+
+<div class="fig">
+  <svg viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="保護者用ボタンを3秒おさえるイラスト">
+    <rect x="170" y="44" width="220" height="62" rx="31" fill="#fff" stroke="#c9b6ff" stroke-width="4"/>
+    <text x="280" y="82" font-size="20" text-anchor="middle" font-family="sans-serif" fill="#7a5fb0">3びょう　おさえて</text>
+    <path d="M280 14 A26 26 0 1 1 254 40" fill="none" stroke="#ff8fb1" stroke-width="7" stroke-linecap="round"/>
+    <text x="280" y="152" font-size="16" fill="#8a7f96" text-anchor="middle" font-family="sans-serif">ゆびをおいたまま、3秒まつ</text>
+    <text x="110" y="100" font-size="44">👆</text>
+  </svg>
+  <div class="cap">④ 保護者用ページの開き方</div>
+</div>
+
+<h3>保護者用ページでできること</h3>
+<table>
+  <tr><th>項目</th><th>内容</th></tr>
+  <tr><td>ことばの言語</td><td>日本語か英語かを選べます</td></tr>
+  <tr><td>カテゴリー</td><td>どうぶつ、たべもの、のりもの、ひと（人の絵）から選べます</td></tr>
+  <tr><td>読み上げ</td><td>ことばを声で読むかどうか。オフにもできます</td></tr>
+  <tr><td>効果音</td><td>オンかオフ</td></tr>
+  <tr><td>えらぶ数</td><td>2つか3つ（絵の選択肢の数）</td></tr>
+  <tr><td>お祝いの演出</td><td>なし：演出なし ／ ふつう：正解で星が飛び、12問目の後に花火 ／ にぎやか：正解のたびに花火。お子さんの様子に合わせて選んでください</td></tr>
+  <tr><td>きろく</td><td>言葉ごとに、今の段階、回数、1回目で正解した割合が見られます</td></tr>
+  <tr><td>きろくをリセット</td><td>ボタンを2回押すと、記録が消えます</td></tr>
+</table>
+
+<h2><span class="ic">📌</span>大切なこと</h2>
+<div class="card">
+  <ul>
+    <li><strong>記録は、このiPadの中だけに残ります。</strong> インターネットには送られません。</li>
+    <li><strong>Safariの「プライベートブラウジング」では、記録が残りません。</strong> 通常のタブで開いてください。</li>
+    <li>強い光や大きな音が苦手なお子さんは、<strong>お祝いの演出を「なし」か「ふつう」</strong>にしてください。</li>
+    <li>このアプリは、<strong>治療や療育の代わりにはなりません。</strong> 楽しくことばに触れる遊びとして使ってください。</li>
+    <li>ことばの選び方や遊び方は、専門家（公認行動分析士）の確認を受けて作っています。ただ、お子さんに合うかどうかは、実際に見て判断してください。</li>
+  </ul>
+</div>
+
+<h2><span class="ic">💌</span>ご感想をお聞かせください</h2>
+<div class="note">
+  <p>試してみたあとで、次のことを教えていただけると、とても助かります 🙏</p>
+  <ul>
+    <li>最後まで遊べましたか？（何問目で止まったか）</li>
+    <li>黄色い枠や花火に、お子さんはどんな反応をしましたか？</li>
+    <li>ごほうびは、どれを選びましたか？</li>
+    <li>保護者用ページの記録は、わかりやすかったですか？</li>
+    <li>ほかに、あったらいいと思うことは何ですか？</li>
+  </ul>
+</div>
+
+<p style="text-align:center;margin-top:30px"><span class="hl">🌟 ありがとうございます 🌟</span></p>
+
+</main>
+</body>
+</html>
